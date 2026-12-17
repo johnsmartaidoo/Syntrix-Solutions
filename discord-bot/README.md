@@ -4,13 +4,14 @@ A separate Node.js Discord Gateway service for the Syntrix Solutions server. It 
 
 ## Commands
 - `/syntrix-status`: bot connectivity and server status.
+- `/ask`: sends a question to a locally running LM Studio OpenAI-compatible API.
 - `/setup-check`: audits expected categories, channels and roles.
 - `/post-welcome`: publishes the welcome embed.
 - `/post-rules`: publishes the community rules embed.
 - `/ticket`: creates a private support channel for the requester and Support Agent role.
 - `/close-ticket`: closes a ticket by its owner, Support Agent or server manager.
 
-The member-join handler posts a welcome message and can optionally assign Community Member when configured. The bot uses slash commands and does not request the Message Content privileged intent.
+The member-join handler posts a welcome message and can optionally assign Community Member when configured. The bot uses slash commands and does not request the Message Content privileged intent. AI replies use LM Studio locally; no OpenAI API key is required for this integration. If the bot is hosted remotely, `127.0.0.1` points to that host, not your PC, so configure a secure reachable model endpoint instead. Do not expose the LM Studio port publicly without authentication and network controls.
 
 ## Local setup
 Requirements: Node.js 20+, Discord application and bot token.
@@ -18,7 +19,8 @@ Requirements: Node.js 20+, Discord application and bot token.
 1. Copy `.env.example` to `.env`.
 2. Set `DISCORD_TOKEN`, `DISCORD_CLIENT_ID` and `DISCORD_GUILD_ID`.
 3. Optionally configure the channel and role IDs.
-4. Run:
+4. Start the LM Studio local server with its OpenAI-compatible API enabled (default base URL `http://127.0.0.1:1234/v1`). Set `LM_STUDIO_MODEL` if you want to pin a specific loaded model. The bot and LM Studio must run on the same computer for the default localhost URL.
+5. Run:
 ```bash
 npm install
 npm run register-commands
