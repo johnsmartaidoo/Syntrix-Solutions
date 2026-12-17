@@ -30,7 +30,7 @@ const rules = [
 "**9. Use support channels properly.** Do not post confidential client information publicly.",
 "**10. Enforcement.** Violations may result in warnings, message removal, timeouts or removal from the server."
 ].join("\n\n");
-const findChannel = (guild, name) => guild.channels.cache.find(c => c.name === name);\nconst findCategory = (guild, slug) => guild.channels.cache.find(c => c.type === ChannelType.GuildCategory && c.name.toLowerCase().replaceAll(" ", "-") === slug);
+const slugify = value => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");\nconst findChannel = (guild, name) => guild.channels.cache.find(c => slugify(c.name) === name);\nconst findCategory = (guild, slug) => guild.channels.cache.find(c => c.type === ChannelType.GuildCategory && slugify(c.name) === slug);
 const manager = i => i.memberPermissions?.has(PermissionFlagsBits.ManageGuild);
 async function ephemeral(i, content) {
   return i.deferred || i.replied ? i.followUp({ content, ephemeral: true }) : i.reply({ content, ephemeral: true });
@@ -95,7 +95,7 @@ client.on(Events.InteractionCreate, async i => {
     }
     if (i.commandName === "ticket") {
       await i.deferReply({ ephemeral: true });
-      const category = process.env.TICKET_CATEGORY_ID ? g.channels.cache.get(process.env.TICKET_CATEGORY_ID) : findChannel(g,"client-services");
+      const category = process.env.TICKET_CATEGORY_ID ? g.channels.cache.get(process.env.TICKET_CATEGORY_ID) : findCategory(g,"client-services");
       if (!category || category.type !== ChannelType.GuildCategory) return ephemeral(i, "Cannot find CLIENT SERVICES category.");
       const prior = g.channels.cache.find(c => c.parentId === category.id && c.topic === `syntrix-ticket:${i.user.id}`);
       if (prior) return ephemeral(i, `You already have an open ticket: ${prior}`);
