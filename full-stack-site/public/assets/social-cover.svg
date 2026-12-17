@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2674E8" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#24C6C8" stop-opacity=".12"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#F3F6FA" stroke-opacity=".06"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#101D35"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="940" cy="315" r="280" fill="url(#glow)"/>
+  <g fill="none" stroke="#24C6C8" stroke-width="2" stroke-opacity=".75">
+    <path d="M730 155 850 250 1000 190 1090 315 980 430 830 385 730 475"/>
+    <path d="M850 250 830 385M1000 190 980 430"/>
+  </g>
+  <g fill="#2674E8">
+    <circle cx="730" cy="155" r="9"/><circle cx="850" cy="250" r="10"/><circle cx="1000" cy="190" r="9"/>
+    <circle cx="1090" cy="315" r="11"/><circle cx="980" cy="430" r="9"/><circle cx="830" cy="385" r="10"/><circle cx="730" cy="475" r="9"/>
+  </g>
+  <g transform="translate(84 122)">
+    <rect width="92" height="92" rx="22" fill="#172743" stroke="#24C6C8" stroke-opacity=".65"/>
+    <path d="M62 26H42c-10 0-16 5-16 13s6 12 16 12h10c8 0 12 4 12 10s-5 12-14 12H27" fill="none" stroke="#24C6C8" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <text x="84" y="310" fill="#F3F6FA" font-family="Montserrat, Arial, sans-serif" font-size="62" font-weight="800" letter-spacing="4">SYNTRIX</text>
+  <text x="88" y="354" fill="#F3F6FA" font-family="Montserrat, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="11">SOLUTIONS</text>
+  <rect x="88" y="387" width="64" height="4" rx="2" fill="#24C6C8"/>
+  <text x="88" y="443" fill="#F3F6FA" font-family="Arial, sans-serif" font-size="24" font-weight="600">Connecting Technology. Empowering Business.</text>
+  <text x="88" y="500" fill="#C0CCDA" font-family="Arial, sans-serif" font-size="18">Community  /  Marketing  /  AI &amp; Automation  /  Business Support</text>
+</svg>
