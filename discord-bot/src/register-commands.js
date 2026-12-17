@@ -6,7 +6,8 @@ for (const key of ["DISCORD_TOKEN", "DISCORD_CLIENT_ID"]) {
 }
 
 const commands = [
-  new SlashCommandBuilder().setName("syntrix-status").setDescription("Check Syntrix AI connectivity."),\n  new SlashCommandBuilder().setName("ask").setDescription("Ask Syntrix AI a question.").addStringOption(option => option.setName("question").setDescription("Your question for Syntrix AI").setRequired(true).setMaxLength(1500)),
+  new SlashCommandBuilder().setName("syntrix-status").setDescription("Check Syntrix AI connectivity."),
+  new SlashCommandBuilder().setName("ask").setDescription("Ask Syntrix AI a question.").addStringOption(option => option.setName("question").setDescription("Your question for Syntrix AI").setRequired(true).setMaxLength(1500)),
   new SlashCommandBuilder().setName("setup-check").setDescription("Audit server categories, channels and roles.").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName("post-welcome").setDescription("Publish the Syntrix welcome message.").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName("post-rules").setDescription("Publish the Syntrix community rules.").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
