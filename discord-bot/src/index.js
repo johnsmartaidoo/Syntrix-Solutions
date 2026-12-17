@@ -74,17 +74,20 @@ client.on(Events.InteractionCreate, async i => {
       if (Date.now() - last < 10000) return ephemeral(i, "Please wait 10 seconds between AI questions.");
       aiLastUsed.set(i.user.id, Date.now());
       await i.deferReply({ ephemeral: true });
-      const base = (process.env.LM_STUDIO_BASE_URL || "http://127.0.0.1:1234/v1").replace(/\/+$/, "");
-      let model = process.env.LM_STUDIO_MODEL;
+      const base = (process.env.AI_API_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/+$/, "");
+      let model = process.env.AI_MODEL || "openrouter/free";
       if (!model) {
         const modelResponse = await fetch(`${base}/models`, { signal: AbortSignal.timeout(15000) });
-        if (!modelResponse.ok) throw new Error("LM Studio model list request failed.");
+        if (!modelResponse.ok) throw new Error("AI provider model list request failed.");
         const modelData = await modelResponse.json();
         model = modelData.data?.[0]?.id;
       }
-      if (!model) throw new Error("No model is loaded in LM Studio. Load a model and set LM_STUDIO_MODEL if needed.");
+      if (!model) throw new Error("No AI model is configured. Set AI_MODEL in the deployment variables.");
       const headers = { "Content-Type": "application/json" };
-      if (process.env.LM_STUDIO_API_KEY) headers.Authorization = `Bearer ${process.env.LM_STUDIO_API_KEY}`;
+      if (!process.env.AI_API_KEY) throw new Error("AI_API_KEY is not configured.");
+      headers.Authorization = `Bearer ${process.env.AI_API_KEY}`;
+      headers["HTTP-Referer"] = process.env.AI_APP_URL || "https://syntrix-solutions.com";
+      headers["X-Title"] = "Syntrix AI";
       const aiResponse = await fetch(`${base}/chat/completions`, {
         method: "POST", headers,
         signal: AbortSignal.timeout(60000),
@@ -98,7 +101,7 @@ client.on(Events.InteractionCreate, async i => {
           max_tokens: 500
         })
       });
-      if (!aiResponse.ok) throw new Error(`LM Studio returned HTTP ${aiResponse.status}. Check its local server and loaded model.`);
+      if (!aiResponse.ok) throw new Error(`AI provider returned HTTP ${aiResponse.status}. Check the API key, model and provider limits.`);
       const result = await aiResponse.json();
       const answer = result.choices?.[0]?.message?.content;
       if (!answer) throw new Error("The model returned an empty response.");
