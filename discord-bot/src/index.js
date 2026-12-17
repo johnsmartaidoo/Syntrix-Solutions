@@ -75,7 +75,7 @@ client.on(Events.InteractionCreate, async i => {
       const lines = [];
       for (const [cat, names] of Object.entries(expected)) {
         lines.push(`**${cat}** ${findCategory(g,cat) ? "✓" : "✗"}`);
-        for (const n of names) lines.push(`${g.channels.cache.some(c => c.name === n) ? "✓" : "✗"} #${n}`);
+        for (const n of names) lines.push(`${g.channels.cache.some(c => { const s = slugify(c.name); return s === n || s.endsWith("-" + n); }) ? "✓" : "✗"} #${n}`);
       }
       lines.push("**Roles**");
       for (const n of ["Owner","Administrator","Moderator","Support Agent","Client","Community Member","Syntrix AI"]) lines.push(`${g.roles.cache.some(r => r.name === n) ? "✓" : "✗"} ${n}`);
