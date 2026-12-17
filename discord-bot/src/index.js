@@ -30,7 +30,8 @@ const rules = [
 "**9. Use support channels properly.** Do not post confidential client information publicly.",
 "**10. Enforcement.** Violations may result in warnings, message removal, timeouts or removal from the server."
 ].join("\n\n");
-const slugify = value => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");\nconst findChannel = (guild, name) => guild.channels.cache.find(c => slugify(c.name) === name);\nconst findCategory = (guild, slug) => guild.channels.cache.find(c => c.type === ChannelType.GuildCategory && slugify(c.name) === slug);
+const slugify = value => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const findChannel = (guild, name) => guild.channels.cache.find(c => slugify(c.name) === name);\nconst findCategory = (guild, slug) => guild.channels.cache.find(c => c.type === ChannelType.GuildCategory && slugify(c.name) === slug);
 const manager = i => i.memberPermissions?.has(PermissionFlagsBits.ManageGuild);
 async function ephemeral(i, content) {
   return i.deferred || i.replied ? i.followUp({ content, ephemeral: true }) : i.reply({ content, ephemeral: true });
