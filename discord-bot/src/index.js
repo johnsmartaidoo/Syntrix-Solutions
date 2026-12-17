@@ -30,7 +30,7 @@ const rules = [
 "**9. Use support channels properly.** Do not post confidential client information publicly.",
 "**10. Enforcement.** Violations may result in warnings, message removal, timeouts or removal from the server."
 ].join("\n\n");
-const findChannel = (guild, name) => guild.channels.cache.find(c => c.name === name);
+const findChannel = (guild, name) => guild.channels.cache.find(c => c.name === name);\nconst findCategory = (guild, slug) => guild.channels.cache.find(c => c.type === ChannelType.GuildCategory && c.name.toLowerCase().replaceAll(" ", "-") === slug);
 const manager = i => i.memberPermissions?.has(PermissionFlagsBits.ManageGuild);
 async function ephemeral(i, content) {
   return i.deferred || i.replied ? i.followUp({ content, ephemeral: true }) : i.reply({ content, ephemeral: true });
@@ -72,7 +72,7 @@ client.on(Events.InteractionCreate, async i => {
       };
       const lines = [];
       for (const [cat, names] of Object.entries(expected)) {
-        lines.push(`**${cat}** ${findChannel(g,cat) ? "✓" : "✗"}`);
+        lines.push(`**${cat}** ${findCategory(g,cat) ? "✓" : "✗"}`);
         for (const n of names) lines.push(`${g.channels.cache.some(c => c.name === n) ? "✓" : "✗"} #${n}`);
       }
       lines.push("**Roles**");
