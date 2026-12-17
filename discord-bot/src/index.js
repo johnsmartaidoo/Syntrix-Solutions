@@ -6,6 +6,7 @@ for (const key of ["DISCORD_TOKEN", "DISCORD_CLIENT_ID"]) {
 }
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers] });
 const blue = 0x2674e8;
+const aiLastUsed = new Map();
 const welcome = `**Connecting Technology. Empowering Business.**
 
 Welcome to Syntrix Solutions, a digital solutions community focused on technology, business growth, digital innovation and professional networking.
@@ -62,6 +63,45 @@ client.on(Events.InteractionCreate, async i => {
   const g = i.guild;
   try {
     if (i.commandName === "syntrix-status") return ephemeral(i, `Syntrix AI is online. Server: **${g.name}**. Gateway latency: **${client.ws.ping} ms**.`);
+    if (i.commandName === "ask") {
+      const allowedChannels = (process.env.AI_ALLOWED_CHANNEL_IDS || "").split(",").map(x => x.trim()).filter(Boolean);
+      if (allowedChannels.length && !allowedChannels.includes(i.channelId)) {
+        return ephemeral(i, "Syntrix AI questions are not enabled in this channel.");
+      }
+      const last = aiLastUsed.get(i.user.id) || 0;
+      if (Date.now() - last < 10000) return ephemeral(i, "Please wait 10 seconds between AI questions.");
+      aiLastUsed.set(i.user.id, Date.now());
+      await i.deferReply({ ephemeral: true });
+      const base = (process.env.LM_STUDIO_BASE_URL || "http://127.0.0.1:1234/v1").replace(/\\/$/, "");
+      let model = process.env.LM_STUDIO_MODEL;
+      if (!model) {
+        const modelResponse = await fetch(`${base}/models`, { signal: AbortSignal.timeout(15000) });
+        if (!modelResponse.ok) throw new Error("LM Studio model list request failed.");
+        const modelData = await modelResponse.json();
+        model = modelData.data?.[0]?.id;
+      }
+      if (!model) throw new Error("No model is loaded in LM Studio. Load a model and set LM_STUDIO_MODEL if needed.");
+      const headers = { "Content-Type": "application/json" };
+      if (process.env.LM_STUDIO_API_KEY) headers.Authorization = `Bearer ${process.env.LM_STUDIO_API_KEY}`;
+      const aiResponse = await fetch(`${base}/chat/completions`, {
+        method: "POST", headers,
+        signal: AbortSignal.timeout(60000),
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: "You are Syntrix AI, the community assistant for Syntrix Solutions. Be professional, concise and helpful. Explain Syntrix services when relevant. Do not claim to perform Discord administrative actions; direct users to the appropriate server staff or bot commands." },
+            { role: "user", content: i.options.getString("question", true) }
+          ],
+          temperature: 0.4,
+          max_tokens: 500
+        })
+      });
+      if (!aiResponse.ok) throw new Error(`LM Studio returned HTTP ${aiResponse.status}. Check its local server and loaded model.`);
+      const result = await aiResponse.json();
+      const answer = result.choices?.[0]?.message?.content;
+      if (!answer) throw new Error("The model returned an empty response.");
+      return i.editReply(answer.length > 1900 ? answer.slice(0, 1890) + "…" : answer);
+    }
     if (i.commandName === "setup-check") {
       if (!manager(i)) return ephemeral(i, "Manage Server permission is required.");
       await g.channels.fetch(); await g.roles.fetch();
