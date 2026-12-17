@@ -36,7 +36,9 @@ const findChannel = (guild, name) => guild.channels.cache.find(c => { const s = 
 const findCategory = (guild, slug) => guild.channels.cache.find(c => { const s = slugify(c.name); return c.type === ChannelType.GuildCategory && (s === slug || s.endsWith("-" + slug)); });
 const manager = i => i.memberPermissions?.has(PermissionFlagsBits.ManageGuild);
 async function ephemeral(i, content) {
-  return i.deferred || i.replied ? i.followUp({ content, ephemeral: true }) : i.reply({ content, ephemeral: true });
+  if (i.deferred) return i.editReply({ content });
+  if (i.replied) return i.followUp({ content, ephemeral: true });
+  return i.reply({ content, ephemeral: true });
 }
 async function auditLog(guild, text) {
   const ch = process.env.BOT_LOG_CHANNEL_ID ? guild.channels.cache.get(process.env.BOT_LOG_CHANNEL_ID) : findChannel(guild, "bot-logs");
@@ -72,7 +74,7 @@ client.on(Events.InteractionCreate, async i => {
       if (Date.now() - last < 10000) return ephemeral(i, "Please wait 10 seconds between AI questions.");
       aiLastUsed.set(i.user.id, Date.now());
       await i.deferReply({ ephemeral: true });
-      const base = (process.env.LM_STUDIO_BASE_URL || "http://127.0.0.1:1234/v1").replace(/\\/$/, "");
+      const base = (process.env.LM_STUDIO_BASE_URL || "http://127.0.0.1:1234/v1").replace(/\/+$/, "");
       let model = process.env.LM_STUDIO_MODEL;
       if (!model) {
         const modelResponse = await fetch(`${base}/models`, { signal: AbortSignal.timeout(15000) });
